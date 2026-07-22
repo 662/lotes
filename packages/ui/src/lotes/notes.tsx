@@ -1,26 +1,11 @@
-import { FilesNote } from "./types"
 import { Skeleton } from "../components/skeleton"
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../components/empty"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../components/empty"
 import { FolderSearch, Plus } from "lucide-react"
 import { Button } from "../components/button"
 import { Badge } from "../components/badge"
+import { NoteSummary } from "@lotes/core"
 
-export const Notes = ({
-  notes,
-  onCreateFile,
-  onNoteClick,
-}: {
-  notes?: FilesNote[]
-  onCreateFile: () => void
-  onNoteClick: (note: FilesNote) => void
-}) => {
+export const Notes = ({ notes, coCreate, onNoteClick }: { notes: NoteSummary[] | null; coCreate: () => void; onNoteClick: (note: NoteSummary) => void }) => {
   return !notes ? (
     <>
       {Array.from({ length: 10 }).map((_, index) => (
@@ -28,23 +13,7 @@ export const Notes = ({
       ))}
     </>
   ) : notes.length === 0 ? (
-    <Empty className="py-16">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <FolderSearch />
-        </EmptyMedia>
-        <EmptyTitle>No notes found</EmptyTitle>
-        <EmptyDescription>
-          Create a note to start building your collection.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button onClick={onCreateFile}>
-          <Plus />
-          New File
-        </Button>
-      </EmptyContent>
-    </Empty>
+    <NoteEmpty coCreate={coCreate} />
   ) : (
     notes.map((note) => (
       <a
@@ -57,9 +26,7 @@ export const Notes = ({
         }}
       >
         <span className="font-medium">{note.title}</span>
-        <span className="line-clamp-2 text-xs whitespace-break-spaces">
-          {note.summary}
-        </span>
+        <span className="line-clamp-2 text-xs whitespace-break-spaces">{note.excerpt}</span>
         <div className="flex w-full items-center gap-2">
           <span className="flex gap-1">
             {note.tags.map((tag) => (
@@ -91,19 +58,17 @@ const NoteSkeleton = () => (
   </div>
 )
 
-const NoteEmpty = ({ onCreateFile }: { onCreateFile: () => void }) => (
+const NoteEmpty = ({ coCreate }: { coCreate: () => void }) => (
   <Empty className="py-16">
     <EmptyHeader>
       <EmptyMedia variant="icon">
         <FolderSearch />
       </EmptyMedia>
       <EmptyTitle>No notes found</EmptyTitle>
-      <EmptyDescription>
-        Create a note to start building your collection.
-      </EmptyDescription>
+      <EmptyDescription>Create a note to start building your collection.</EmptyDescription>
     </EmptyHeader>
     <EmptyContent>
-      <Button onClick={onCreateFile}>
+      <Button onClick={coCreate}>
         <Plus />
         New File
       </Button>

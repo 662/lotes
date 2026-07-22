@@ -1,0 +1,73 @@
+html:root {
+  --lotes-font-family: var(--vscode-font-family, ui-sans-serif, system-ui, sans-serif);
+  --lotes-font-size: var(--vscode-font-size, 13px);
+  --lotes-foreground: var(--vscode-foreground, #1f2328);
+  --lotes-muted-foreground: var(--vscode-descriptionForeground, #6e7781);
+  --lotes-background: var(--vscode-sideBar-background, #ffffff);
+  --lotes-panel-background: var(--vscode-editor-background, #ffffff);
+  --lotes-border: var(--vscode-sideBar-border, var(--vscode-panel-border, #d0d7de));
+  --lotes-input-background: var(--vscode-input-background, #ffffff);
+  --lotes-input-foreground: var(--vscode-input-foreground, var(--lotes-foreground));
+  --lotes-button-background: var(--vscode-button-background, #0969da);
+  --lotes-button-foreground: var(--vscode-button-foreground, #ffffff);
+  --lotes-button-secondary-background: var(--vscode-button-secondaryBackground, #f6f8fa);
+  --lotes-button-secondary-foreground: var(--vscode-button-secondaryForeground, var(--lotes-foreground));
+  --lotes-danger: var(--vscode-errorForeground, #cf222e);
+  --lotes-selection-background: var(--vscode-list-activeSelectionBackground, #0969da22);
+  --lotes-selection-foreground: var(--vscode-list-activeSelectionForeground, var(--lotes-foreground));
+  --lotes-focus: var(--vscode-focusBorder, #0969da);
+
+  --background: var(--lotes-background);
+  --foreground: var(--lotes-foreground);
+  --card: var(--lotes-panel-background);
+  --card-foreground: var(--lotes-foreground);
+  --popover: var(--lotes-panel-background);
+  --popover-foreground: var(--lotes-foreground);
+  --primary: var(--lotes-button-background);
+  --primary-foreground: var(--lotes-button-foreground);
+  --secondary: var(--lotes-button-secondary-background);
+  --secondary-foreground: var(--lotes-button-secondary-foreground);
+  --muted: var(--lotes-button-secondary-background);
+  --muted-foreground: var(--lotes-muted-foreground);
+  --accent: var(--vscode-list-hoverBackground, var(--lotes-selection-background));
+  --accent-foreground: var(--vscode-list-hoverForeground, var(--lotes-foreground));
+  --destructive: var(--lotes-danger);
+  --border: var(--lotes-border);
+  --input: var(--lotes-input-background);
+  --ring: var(--lotes-focus);
+  --sidebar: var(--lotes-background);
+  --sidebar-foreground: var(--lotes-foreground);
+  --sidebar-primary: var(--lotes-button-background);
+  --sidebar-primary-foreground: var(--lotes-button-foreground);
+  --sidebar-accent: var(--vscode-list-hoverBackground, var(--lotes-selection-background));
+  --sidebar-accent-foreground: var(--vscode-list-hoverForeground, var(--lotes-foreground));
+  --sidebar-border: var(--lotes-border);
+  --sidebar-ring: var(--lotes-focus);
+}
+
+html,
+body,
+#root {
+  background: var(--lotes-background);
+  color: var(--lotes-foreground);
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  padding: 0;
+}
+
+#root {
+  height: 100%;
+  position: relative;
+}
+
+#root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top:solid 1px var(--lotes-border);
+  pointer-events: none;
+  z-index: 100;
+}

@@ -12,7 +12,7 @@ interface SearchProps {
   defaultValue?: string
   debounce?: number
   className?: string
-  onSearch: (value: string) => void
+  onSearch: (keyword: string) => void
 }
 
 export function SearchInput({

@@ -17,12 +17,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../componen
 import { LibraryNode, LibraryProps } from "./types"
 import { Skeleton } from "../components/skeleton"
 
-export const Library = ({ allNotesCount, assetsCount, trashCount, directories, tags }: LibraryProps) => {
-  const generalNodes: LibraryNode[] = [
-    { name: "All Notes", key: "all_notes", count: allNotesCount, icon: <Files /> },
-    { name: "Assets", key: "assets", count: assetsCount, icon: <ImageMinus /> },
-    { name: "Trash", key: "trash", count: trashCount, icon: <Trash2 /> },
-  ]
+export const Library = ({ allNotesCount, assetsCount, trashCount, directories, tags, onFilter }: LibraryProps) => {
   return (
     <Sidebar>
       <SidebarHeader>
@@ -36,29 +31,41 @@ export const Library = ({ allNotesCount, assetsCount, trashCount, directories, t
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {generalNodes.map((node) => (
-                <SidebarMenuItem key={node.key}>
-                  <SidebarMenuButton>
-                    {node.icon}
-                    {node.name}
-                  </SidebarMenuButton>
-                  <CountBadge count={node.count} />
-                </SidebarMenuItem>
-              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onFilter({ type: "all" })}>
+                  <Files />
+                  All Notes
+                </SidebarMenuButton>
+                <CountBadge count={allNotesCount} />
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onFilter({ type: "assets" })}>
+                  <ImageMinus />
+                  Assets
+                </SidebarMenuButton>
+                <CountBadge count={assetsCount} />
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => onFilter({ type: "trash" })}>
+                  <Trash2 />
+                  Trash
+                </SidebarMenuButton>
+                <CountBadge count={trashCount} />
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <Directories directories={directories} />
+        <Directories directories={directories} onFilter={onFilter} />
 
-        <Tags tags={tags} />
+        <Tags tags={tags} onFilter={onFilter} />
       </SidebarContent>
       <SidebarFooter />
     </Sidebar>
   )
 }
 
-const Tags = ({ tags }: { tags: LibraryNode[] }) => {
+const Tags = ({ tags, onFilter }: { tags: LibraryNode[] | null; onFilter: LibraryProps["onFilter"] }) => {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Tags</SidebarGroupLabel>
@@ -69,7 +76,7 @@ const Tags = ({ tags }: { tags: LibraryNode[] }) => {
           ) : tags.length ? (
             tags.map((tag) => (
               <SidebarMenuItem key={tag.name}>
-                <SidebarMenuButton size="sm">
+                <SidebarMenuButton size="sm" onClick={() => onFilter({ type: "tag", tag: tag.name })}>
                   <Hash />
                   {tag.name}
                 </SidebarMenuButton>
@@ -85,7 +92,7 @@ const Tags = ({ tags }: { tags: LibraryNode[] }) => {
   )
 }
 
-const Directories = ({ directories }: { directories: LibraryNode[] }) => {
+const Directories = ({ directories, onFilter }: { directories: LibraryNode[] | null; onFilter: LibraryProps["onFilter"] }) => {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Directories</SidebarGroupLabel>
@@ -94,7 +101,7 @@ const Directories = ({ directories }: { directories: LibraryNode[] }) => {
           {!directories ? (
             <LibrarySkeleton />
           ) : directories.length ? (
-            directories.map((dir) => <DirectoryTree key={dir.key} item={dir} />)
+            directories.map((dir) => <DirectoryTree key={dir.key} item={dir} onFilter={onFilter} />)
           ) : (
             <div className="p-2 text-xs text-gray-400">No directories found</div>
           )}
@@ -103,13 +110,13 @@ const Directories = ({ directories }: { directories: LibraryNode[] }) => {
     </SidebarGroup>
   )
 }
-function DirectoryTree({ item }: { item: LibraryNode }) {
+function DirectoryTree({ item, onFilter }: { item: LibraryNode; onFilter: LibraryProps["onFilter"] }) {
   return (
     <SidebarMenuItem>
       <Collapsible>
         <CollapsibleTrigger
           render={(props, state) => (
-            <SidebarMenuButton {...props}>
+            <SidebarMenuButton {...props} onClick={() => onFilter({ type: "directory", folder: item.key })}>
               {state.open ? <FolderOpen /> : <Folder />}
               {item.name}
             </SidebarMenuButton>
@@ -120,7 +127,7 @@ function DirectoryTree({ item }: { item: LibraryNode }) {
           {item.children && item.children.length && (
             <SidebarMenuSub>
               {item.children.map((subItem, index) => (
-                <DirectoryTree key={index} item={subItem} />
+                <DirectoryTree key={index} item={subItem} onFilter={onFilter} />
               ))}
             </SidebarMenuSub>
           )}

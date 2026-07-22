@@ -1,0 +1,103 @@
+{
+  "name": "lotes-vscode",
+  "displayName": "Lotes",
+  "description": "A file-based note system with metadata management and visual editing for VS Code.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.120.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lotes",
+          "title": "Lotes",
+          "icon": "resources/lotes-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "lotes": [
+        {
+          "id": "lotes.library",
+          "name": "Library",
+          "icon": "resources/lotes-icon.svg",
+          "type": "webview"
+        },
+        {
+          "id": "lotes.meta",
+          "name": "Meta",
+          "icon": "resources/lotes-icon.svg",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "lotes.initProject",
+        "title": "Lotes: Initialize Project"
+      },
+      {
+        "command": "lotes.refresh",
+        "title": "Lotes: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "lotes.createNote",
+        "title": "Lotes: Create Note",
+        "icon": "$(add)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "lotes.createNote",
+          "when": "view == lotes.library",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lotes.refresh",
+          "when": "view == lotes.library",
+          "group": "navigation@2"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "watch": "pnpm --parallel run \"/^watch:.*/\"",
+    "watch:types": "tsc --noEmit -w",
+    "watch:webview": "vite build --config webview/vite.config.ts --watch",
+    "watch:vscode": "node esbuild.cjs --watch",
+    "build": "pnpm run build:types && pnpm run build:webview && pnpm run build:vscode",
+    "build:types": "tsc --noEmit && tsc -p webview/tsconfig.json --noEmit",
+    "build:webview": "vite build --config webview/vite.config.ts",
+    "build:vscode": "node esbuild.cjs --production",
+    "typecheck": "tsc --noEmit && tsc -p webview/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@types/vscode": "^1.120.0",
+    "@vitejs/plugin-react": "^6.0.2",
+    "esbuild": "^0.27.3",
+    "eslint": "^9.39.3",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tailwindcss": "^4.1.18",
+    "vite": "^8.0.16"
+  },
+  "dependencies": {
+    "@lotes/core": "workspace:*",
+    "@lotes/node": "workspace:*",
+    "@lotes/ui": "workspace:*"
+  }
+}

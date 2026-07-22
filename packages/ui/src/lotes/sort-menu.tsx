@@ -8,9 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "../components/dropdown-menu"
 import { Button } from "../components/button"
+import { LibrarySort } from "./types"
 
 const sortOptions: Array<{
-  value: SortBy
+  value: LibrarySort
   label: string
   direction: "asc" | "desc"
 }> = [
@@ -26,15 +27,15 @@ export const SortMenu = ({
   sortBy,
   onSortChange,
 }: {
-  sortBy: SortBy
-  onSortChange: (sortBy: SortBy) => void
+  sortBy: LibrarySort
+  onSortChange: (sortBy: LibrarySort) => void
 }) => {
   const selectedOption =
     sortOptions.find((option) => option.value === sortBy) ?? sortOptions[0]
 
   const handleValueChange = (value: string) => {
     if (sortOptions.some((option) => option.value === value)) {
-      onSortChange(value as SortBy)
+      onSortChange(value as LibrarySort)
     }
   }
 

@@ -1,0 +1,4 @@
+@import "@lotes/ui/globals.css";
+@import "./lotes-ui-theme.css";
+
+@source "../**/*.{ts,tsx}";
