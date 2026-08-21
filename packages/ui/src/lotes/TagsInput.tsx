@@ -1,5 +1,4 @@
 import * as React from "react"
-import { useState } from "react"
 import {
   ComboboxChip,
   ComboboxChips,
@@ -16,23 +15,27 @@ import { CreatableCombobox, ComboboxItemCreatable, isCreatableItem, CreatableIte
 type TagLabel = string
 
 export type TagsInputProps = {
+  id?: string
   options: string[]
   value: string[]
   onChange: (value: string[]) => void
   onOptionsChange: (options: string[]) => void
+  disabled?: boolean
 }
-export function TagsInput({ options, value, onChange, onOptionsChange }: TagsInputProps) {
+export function TagsInput({ id, options, value, onChange, onOptionsChange, disabled }: TagsInputProps) {
   const anchor = useComboboxAnchor()
 
   const handleCreateValue = (v: string) => {
     const newTag = v.trim()
-    onOptionsChange([...options, newTag].sort((a, b) => a.localeCompare(b)))
+    if (!newTag || value.includes(newTag)) return
+    onOptionsChange([...new Set([...options, newTag])].sort((a, b) => a.localeCompare(b)))
     onChange([...value, newTag])
   }
 
   return (
     <CreatableCombobox
       multiple
+      disabled={disabled}
       autoHighlight
       items={options}
       value={value}
@@ -48,7 +51,7 @@ export function TagsInput({ options, value, onChange, onOptionsChange }: TagsInp
               {values.map((value: TagLabel) => (
                 <ComboboxChip key={value}>{value}</ComboboxChip>
               ))}
-              <ComboboxChipsInput />
+              <ComboboxChipsInput id={id} />
             </React.Fragment>
           )}
         </ComboboxValue>

@@ -61,6 +61,7 @@ export interface NoteMeta {
 export interface NoteSummary {
   path: string;
   title: string;
+  excerpt: string;
   folder: string;
   tags: string[];
   createdAt: string;
@@ -162,12 +163,18 @@ export interface FileSystemPort {
 
 规则：
 
+- 系统字段不能通过 Lotes API 或 UI 删除，也不能由项目 schema 重新定义。
+- `tags` 是唯一允许用户直接修改的系统字段；清空标签时保留空数组，而不是删除该字段。
+- `createdAt` 由 Lotes 创建笔记时写入，不能通过通用元数据更新 API 修改。
+- `updatedAt` 由 Lotes 自动维护，不能通过通用元数据更新 API 修改。
+- `trashedAt` 只能通过移入回收站和恢复操作修改。
 - `trashedAt: null` 表示笔记未进入回收站。
 - `trashedAt` 为时间戳表示笔记已进入回收站。
 - Lotes 写入系统时间时使用本地时间字符串，格式为 `YYYY-MM-DD HH:mm:ss`。
 - 已有笔记中的非空时间字符串会尽量保留。
 - 进入回收站的笔记默认不出现在普通笔记列表中，只出现在 Trash 列表中。
 - Lotes 修改元信息时维护 `updatedAt`。
+- 用户仍可直接编辑 Markdown 源文件，Lotes 不会自动修复这类手动修改。
 - 文件夹路径表示类目。
 - 文件名表示标题。
 

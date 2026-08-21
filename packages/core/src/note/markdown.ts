@@ -1,8 +1,8 @@
 import matter from "gray-matter";
-import type { ParsedMarkdown } from "./types.js";
+import { NOTE_SYSTEM_META_FIELDS, type ParsedMarkdown } from "./types.js";
 
-const systemFields = new Set(["tags", "createdAt", "updatedAt", "trashedAt"]);
-const orderedSystemFields = ["tags", "createdAt", "updatedAt", "trashedAt"];
+const systemFields = new Set<string>(NOTE_SYSTEM_META_FIELDS);
+const excerptMaxLength = 200;
 
 /**
  * Parses a Markdown string into frontmatter metadata and body content.
@@ -25,6 +25,57 @@ export function serializeMarkdown(frontmatter: Record<string, unknown>, body: st
 }
 
 /**
+ * Extracts the first non-heading prose block as plain text for note lists.
+ */
+export function extractMarkdownExcerpt(body: string): string {
+  const lines = body.replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n");
+
+  for (let index = 0; index < lines.length; ) {
+    const line = lines[index] ?? "";
+    const nextLine = lines[index + 1] ?? "";
+
+    if (line.trim() === "" || isMarkdownHeading(line) || isThematicBreak(line)) {
+      index += 1;
+      continue;
+    }
+    if (isSetextUnderline(nextLine)) {
+      index += 2;
+      continue;
+    }
+    if (isFence(line)) {
+      index = skipFencedBlock(lines, index);
+      continue;
+    }
+    if (/^(?: {4}|\t)/.test(line)) {
+      index += 1;
+      continue;
+    }
+
+    const paragraph: string[] = [];
+    while (index < lines.length) {
+      const paragraphLine = lines[index] ?? "";
+      if (
+        paragraphLine.trim() === "" ||
+        isMarkdownHeading(paragraphLine) ||
+        isThematicBreak(paragraphLine) ||
+        isFence(paragraphLine)
+      ) {
+        break;
+      }
+      paragraph.push(paragraphLine);
+      index += 1;
+    }
+
+    const excerpt = markdownBlockToPlainText(paragraph);
+    if (excerpt !== "") {
+      return Array.from(excerpt).slice(0, excerptMaxLength).join("");
+    }
+  }
+
+  return "";
+}
+
+/**
  * Extracts user-defined frontmatter fields by removing Lotes system fields.
  */
 export function extractCustomMeta(frontmatter: Record<string, unknown>): Record<string, unknown> {
@@ -42,7 +93,7 @@ export function extractCustomMeta(frontmatter: Record<string, unknown>): Record<
  */
 function orderFrontmatter(frontmatter: Record<string, unknown>): Record<string, unknown> {
   const ordered: Record<string, unknown> = {};
-  for (const key of orderedSystemFields) {
+  for (const key of NOTE_SYSTEM_META_FIELDS) {
     if (Object.hasOwn(frontmatter, key)) {
       ordered[key] = frontmatter[key];
     }
@@ -51,6 +102,65 @@ function orderFrontmatter(frontmatter: Record<string, unknown>): Record<string, 
     ordered[key] = frontmatter[key];
   }
   return ordered;
+}
+
+function isMarkdownHeading(line: string): boolean {
+  return /^ {0,3}#{1,6}(?:[ \t]+|$)/.test(line);
+}
+
+function isSetextUnderline(line: string): boolean {
+  return /^ {0,3}(?:=+|-+)[ \t]*$/.test(line);
+}
+
+function isThematicBreak(line: string): boolean {
+  return /^ {0,3}(?:(?:\*[ \t]*){3,}|(?:_[ \t]*){3,}|(?:-[ \t]*){3,})$/.test(line);
+}
+
+function isFence(line: string): boolean {
+  return /^ {0,3}(?:`{3,}|~{3,})/.test(line);
+}
+
+function skipFencedBlock(lines: string[], startIndex: number): number {
+  const opening = /^ {0,3}(`{3,}|~{3,})/.exec(lines[startIndex] ?? "");
+  if (opening === null) {
+    return startIndex + 1;
+  }
+
+  const marker = opening[1]?.[0];
+  const minimumLength = opening[1]?.length ?? 3;
+  let index = startIndex + 1;
+  while (index < lines.length) {
+    const closing = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(lines[index] ?? "");
+    if (closing?.[1]?.[0] === marker && closing[1].length >= minimumLength) {
+      return index + 1;
+    }
+    index += 1;
+  }
+  return index;
+}
+
+function markdownBlockToPlainText(lines: string[]): string {
+  return lines
+    .map((line) =>
+      line
+        .replace(/^ {0,3}(?:>\s*)+/, "")
+        .replace(/^ {0,3}(?:[-+*]|\d+[.)])\s+/, "")
+        .replace(/^\[[ xX]\]\s+/, ""),
+    )
+    .join(" ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/!\[([^\]]*)\]\[[^\]]*\]/g, "$1")
+    .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
+    .replace(/`+([^`]*?)`+/g, "$1")
+    .replace(/<((?:https?:\/\/|mailto:)[^>]+)>/g, "$1")
+    .replace(/<[^>]*>/g, "")
+    .replace(/(\*\*|__)(.*?)\1/g, "$2")
+    .replace(/(\*|_)(.*?)\1/g, "$2")
+    .replace(/~~(.*?)~~/g, "$1")
+    .replace(/\\([\\`*{}\[\]()#+\-.!_>~|])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**

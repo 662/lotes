@@ -1,8 +1,48 @@
 # Lotes
 
+[![CI](https://github.com/662/lotes/actions/workflows/ci.yml/badge.svg)](https://github.com/662/lotes/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> 本地优先、纯文件、低心智负担的 Markdown 笔记工具。
+
 Lotes 是一个本地优先的轻量笔记管理工具，面向泛办公用户的日常笔记、会议记录、总结和报告。
 
 它不强调知识管理、双链、图谱或复杂的个人知识库方法论。Lotes 关注的是更朴素的工作需求：用一组普通的 Markdown 文件，长期、稳定、可控地管理自己的文字记录，并在需要时整理成可以分发或演示的材料。
+
+> [!IMPORTANT]
+> Lotes 仍处于早期开发阶段，数据格式和 API 可能继续调整。请在使用真实资料时保留独立备份。
+
+## 快速开始
+
+当前可用入口是 VS Code 扩展，尚未发布到扩展市场。参与开发或本地试用需要 Node.js 20+、pnpm 10.33.4 和 VS Code 1.120+。
+
+```bash
+git clone git@github.com:662/lotes.git
+cd lotes
+corepack enable
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+然后使用 VS Code 打开仓库，通过 Extension Development Host 启动扩展。开发时可运行 `pnpm dev`，提交前请运行：
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm --filter @lotes/core test
+pnpm --filter @lotes/node test
+pnpm build
+```
+
+## 仓库结构
+
+- `apps/vscode`：VS Code 扩展及其 Webview。
+- `packages/core`：与运行环境无关的 Lotes 领域逻辑。
+- `packages/node`：Node.js 文件系统适配层。
+- `packages/ui`：共享 React UI 组件。
+- `docs`：架构与设计文档。
+
+更详细的设计说明见[架构文档](docs/architecture.zh-CN.md)。
 
 ## 项目定位
 
@@ -130,6 +170,8 @@ Lotes 笔记是带有 frontmatter 的 Markdown 文件。
 - `updatedAt`：笔记最后更新时间，Lotes 写入时使用本地时间字符串 `YYYY-MM-DD HH:mm:ss`
 - `trashedAt`：进入回收站的时间，`null` 表示未进入回收站
 
+系统字段不能通过 Lotes UI 或 API 删除，也不能由项目 JSON Schema 重新定义。`tags` 可由用户编辑，但清空时会保留空数组；`createdAt` 和 `updatedAt` 为只读字段；`trashedAt` 只能通过移入回收站和恢复操作修改。用户仍可直接编辑 Markdown 源文件，Lotes 不会自动修复这类手动修改。
+
 Lotes 不提供 `category` 等预设类目字段。类目由文件夹表达，标签由 `tags` 表达。
 
 示例：
@@ -252,5 +294,7 @@ Lotes 的目标是把普通文件组织好，把常见办公记录写好、找�
 Lotes 目前处于产品设计与实现阶段。项目会从 VS Code 插件开始，围绕工程模型、笔记格式和真实办公工作流持续演进。
 
 ## 开源协议
+
+欢迎通过 [Issue](https://github.com/662/lotes/issues) 和 Pull Request 参与项目。提交代码前请阅读[贡献指南](CONTRIBUTING.md)与[行为准则](CODE_OF_CONDUCT.md)；安全问题请遵循[安全策略](SECURITY.md)私下报告。
 
 Lotes 使用 [MIT License](LICENSE) 开源。

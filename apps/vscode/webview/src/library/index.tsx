@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client"
 import type { HostToWebviewMessage } from "../shared/protocol"
 import { getVscodeApi } from "../shared/vscode-api"
 import "../shared/styles.css"
-import { LibraryFilter } from "@lotes/ui/lotes/types"
+import type { AssetImportData, LibraryFilter, LibrarySort } from "@lotes/ui/lotes/types"
 
 type LibraryState = Extract<HostToWebviewMessage, { type: "library:state" }>["state"]
 
@@ -19,7 +19,8 @@ const initialState: LibraryState = {
 
   selectedNotePath: null,
   notes: [],
-  sort: "updateAtDesc",
+  assets: [],
+  sort: "createAtDesc",
 }
 
 function App() {
@@ -45,13 +46,26 @@ function App() {
       directories={state.directories}
       tags={state.tags}
       notes={state.notes}
+      assets={state.assets}
+      selectedNotePath={state.selectedNotePath}
       filter={state.filter}
       sort={state.sort}
-      {...(state.selectedNotePath === undefined ? {} : { selectedNotePath: state.selectedNotePath })}
       onNoteClick={(note) => getVscodeApi().postMessage({ type: "notes:open", path: note.path })}
       onFilter={(filter: LibraryFilter) => getVscodeApi().postMessage({ type: "library:filter", filter })}
       onCreateNote={(node) => getVscodeApi().postMessage({ type: "notes:create", title: node.title, folder: node.folder, tags: node.tags })}
-      onSort={() => {}}
+      onRenameNote={(path, title) => getVscodeApi().postMessage({ type: "notes:rename", path, title })}
+      onTrashNote={(path) => getVscodeApi().postMessage({ type: "notes:trash", path })}
+      onRestoreNote={(path) => getVscodeApi().postMessage({ type: "notes:restore", path })}
+      onDeleteNotePermanently={(path) => getVscodeApi().postMessage({ type: "notes:delete-permanently", path })}
+      onImportAssets={() => getVscodeApi().postMessage({ type: "assets:import" })}
+      onImportAssetData={(files: AssetImportData[]) => getVscodeApi().postMessage({ type: "assets:import-data", files })}
+      onAssetClick={(asset) => getVscodeApi().postMessage({ type: "assets:open", path: asset.path })}
+      onRenameAsset={(path, name) => getVscodeApi().postMessage({ type: "assets:rename", path, name })}
+      onCopyAssetPath={(path) => getVscodeApi().postMessage({ type: "assets:copy-path", path })}
+      onDeleteAssetPermanently={(path) => getVscodeApi().postMessage({ type: "assets:delete-permanently", path })}
+      onCreateDirectory={(parent, name) => getVscodeApi().postMessage({ type: "directories:create", parent, name })}
+      onRenameDirectory={(path, name) => getVscodeApi().postMessage({ type: "directories:rename", path, name })}
+      onSort={(sort: LibrarySort) => getVscodeApi().postMessage({ type: "library:sort", sort })}
     />
   )
 }

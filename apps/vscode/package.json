@@ -51,13 +51,18 @@
         "command": "lotes.createNote",
         "title": "Lotes: Create Note",
         "icon": "$(add)"
+      },
+      {
+        "command": "lotes.importAssets",
+        "title": "Lotes: Import Assets",
+        "icon": "$(cloud-upload)"
       }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "lotes.createNote",
-          "when": "view == lotes.library",
+          "command": "lotes.importAssets",
+          "when": "view == lotes.library && lotes.libraryFilter == assets",
           "group": "navigation@1"
         },
         {
@@ -89,11 +94,12 @@
     "@types/vscode": "^1.120.0",
     "@vitejs/plugin-react": "^6.0.2",
     "esbuild": "^0.27.3",
-    "eslint": "^9.39.3",
+    "eslint": "^10",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "tailwindcss": "^4.1.18",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "typescript-eslint": "^8"
   },
   "dependencies": {
     "@lotes/core": "workspace:*",

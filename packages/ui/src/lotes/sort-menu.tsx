@@ -70,6 +70,7 @@ export const SortMenu = ({
                 <DropdownMenuRadioItem
                   key={value}
                   value={value}
+                  closeOnClick
                   className="text-xs"
                 >
                   <Icon className="size-4" />

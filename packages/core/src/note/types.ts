@@ -1,3 +1,13 @@
+/** Frontmatter fields owned by Lotes rather than user-defined schemas. */
+export const NOTE_SYSTEM_META_FIELDS = ["tags", "createdAt", "updatedAt", "trashedAt"] as const
+
+export type NoteSystemMetaField = (typeof NOTE_SYSTEM_META_FIELDS)[number]
+
+/** Returns whether a frontmatter key is reserved for Lotes system metadata. */
+export function isNoteSystemMetaField(key: string): key is NoteSystemMetaField {
+  return (NOTE_SYSTEM_META_FIELDS as readonly string[]).includes(key)
+}
+
 /**
  * System metadata managed by Lotes in Markdown frontmatter.
  */
@@ -25,6 +35,7 @@ export interface NoteSummary {
   /** Note title derived from the Markdown file name. */
   title: string
 
+  /** Plain-text excerpt derived from the first non-heading body paragraph. */
   excerpt: string
 
   /** Project-relative parent folder, or an empty string for root notes. */
@@ -100,17 +111,18 @@ export interface CreateNoteInput {
   /** Markdown body to write after frontmatter; defaults to an empty string. */
   body?: string
 
-  /** Initial system and custom frontmatter fields. */
-  meta?: Partial<NoteMeta> & Record<string, unknown>
+  /** Initial tags and custom frontmatter fields. Timestamps and Trash state are assigned by Lotes. */
+  meta?: { tags?: string[] } & Record<string, unknown>
 
   /** Whether to replace an existing note at the same path. */
   overwrite?: boolean
 }
 
 /**
- * Metadata patch applied to an existing note frontmatter block.
+ * User-editable metadata patch applied to an existing note frontmatter block.
+ * Timestamps and Trash state must be changed through their dedicated operations.
  */
-export type NoteMetaPatch = Partial<NoteMeta> & Record<string, unknown>
+export type NoteMetaPatch = { tags?: string[] } & Record<string, unknown>
 
 /**
  * Options controlling note summary search behavior.

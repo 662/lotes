@@ -2,6 +2,7 @@ import * as vscode from "vscode"
 
 import type { WebviewToHostMessage } from "../protocol.js"
 import type { LotesWorkspace } from "../services/lotes-workspace.js"
+import { confirmDestructiveAction } from "../services/confirmation.js"
 import { createWebviewHtml } from "../services/webview-html.js"
 
 export class MetaViewProvider implements vscode.WebviewViewProvider {
@@ -24,7 +25,13 @@ export class MetaViewProvider implements vscode.WebviewViewProvider {
       void this.handleMessage(message)
     })
 
-    this.workspace.onDidChange(() => this.postState())
+    const workspaceSubscription = this.workspace.onDidChange(() => this.postState())
+    webviewView.onDidDispose(() => {
+      workspaceSubscription.dispose()
+      if (this.view === webviewView) {
+        this.view = undefined
+      }
+    })
     this.postState()
   }
 
@@ -39,6 +46,46 @@ export class MetaViewProvider implements vscode.WebviewViewProvider {
         break
       case "refresh":
         await this.workspace.refresh()
+        break
+      case "meta:update-tags":
+        await this.workspace.updateSelectedTags(message.tags, message.path)
+        break
+      case "meta:update-field":
+        await this.workspace.updateSelectedCustomField(message.key, message.value, message.path)
+        break
+      case "meta:remove-field":
+        {
+          const state = this.workspace.getMetaState()
+          const field = state.note?.path === message.path ? state.fields.find((item) => item.key === message.key) : undefined
+          if (
+            field?.source !== "schema" &&
+            !(await confirmDestructiveAction(
+              `Delete property "${field?.label ?? message.key}"?`,
+              "This property will be removed from the note's frontmatter. This action cannot be undone.",
+              "Delete Property"
+            ))
+          ) {
+            break
+          }
+        }
+        await this.workspace.removeSelectedCustomField(message.key, message.path)
+        break
+      case "meta:trash":
+        await this.workspace.trashSelectedNote(message.path)
+        break
+      case "meta:restore":
+        await this.workspace.restoreSelectedNote(message.path)
+        break
+      case "meta:delete-permanently":
+        {
+          const note = this.workspace.getMetaState().note
+          const confirmed = await confirmDestructiveAction(
+            `Delete "${note?.path === message.path ? note.title : message.path}" permanently?`,
+            "This note will be deleted from disk. This action cannot be undone.",
+            "Delete Note"
+          )
+          if (confirmed) await this.workspace.deleteSelectedNotePermanently(message.path)
+        }
         break
       default:
         break

@@ -12,6 +12,8 @@ export type LotesErrorCode =
   | "NOTE_NOT_FOUND"
   /** Note creation would overwrite an existing file without permission. */
   | "NOTE_ALREADY_EXISTS"
+  /** A caller attempted to directly update or remove Lotes-managed note metadata. */
+  | "NOTE_META_READONLY"
   /** Permanent deletion was requested for a note that is not in Trash. */
   | "NOTE_NOT_TRASHED";
 

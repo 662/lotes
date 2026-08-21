@@ -10,8 +10,9 @@ type MetaState = Extract<HostToWebviewMessage, { type: "meta:state" }>["state"]
 
 const initialState: MetaState = {
   note: null,
-  customFields: [],
+  fields: [],
   tags: [],
+  projectLoaded: false,
   status: "loading",
   readonly: true,
 }
@@ -31,7 +32,20 @@ function App() {
     return () => window.removeEventListener("message", onMessage)
   }, [])
 
-  return <Meta />
+  const vscode = getVscodeApi()
+  return (
+    <Meta
+      key={state.note?.path ?? "empty"}
+      {...state}
+      onTagsChange={(tags) => state.note && vscode.postMessage({ type: "meta:update-tags", path: state.note.path, tags })}
+      onFieldChange={(key, value) => state.note && vscode.postMessage({ type: "meta:update-field", path: state.note.path, key, value })}
+      onFieldRemove={(key) => state.note && vscode.postMessage({ type: "meta:remove-field", path: state.note.path, key })}
+      onTrash={() => state.note && vscode.postMessage({ type: "meta:trash", path: state.note.path })}
+      onRestore={() => state.note && vscode.postMessage({ type: "meta:restore", path: state.note.path })}
+      onDeletePermanently={() => state.note && vscode.postMessage({ type: "meta:delete-permanently", path: state.note.path })}
+      onRefresh={() => vscode.postMessage({ type: "refresh" })}
+    />
+  )
 }
 
 createRoot(document.getElementById("root")!).render(

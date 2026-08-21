@@ -12,7 +12,8 @@ import {
   titleFromNotePath,
 } from "../path.js"
 import type { LotesProject } from "../project/types.js"
-import { extractCustomMeta, parseMarkdown, serializeMarkdown } from "./markdown.js"
+import { compareTimestamps } from "../timestamp.js"
+import { extractCustomMeta, extractMarkdownExcerpt, parseMarkdown, serializeMarkdown } from "./markdown.js"
 import type {
   CreateNoteInput,
   ListNotesOptions,
@@ -24,6 +25,7 @@ import type {
   ParsedMarkdown,
   SearchNotesOptions,
 } from "./types.js"
+import { isNoteSystemMetaField } from "./types.js"
 
 /**
  * Returns note summaries from the project index, filtered by active, trashed, or all status.
@@ -74,8 +76,9 @@ export async function createNote(project: LotesProject, input: CreateNoteInput):
     throw new LotesError("NOTE_ALREADY_EXISTS", `Note already exists: ${path}`)
   }
 
+  assertUserMetaPatch(input.meta ?? {})
   const now = nowLocalTimestamp(project.clock)
-  const meta = completeMeta(input.meta ?? {}, now, true)
+  const meta = completeMeta({ ...(input.meta ?? {}), createdAt: now, updatedAt: now, trashedAt: null }, now, true)
   const body = input.body ?? ""
 
   await ensureParentDirectory(project, path)
@@ -89,6 +92,7 @@ export async function createNote(project: LotesProject, input: CreateNoteInput):
  * Updates note frontmatter, preserves body content, and refreshes `updatedAt`.
  */
 export async function updateNoteMeta(project: LotesProject, notePath: string, patch: NoteMetaPatch): Promise<NoteDocument> {
+  assertUserMetaPatch(patch)
   return writeNoteMeta(project, notePath, patch, nowLocalTimestamp(project.clock))
 }
 
@@ -96,7 +100,30 @@ export async function updateNoteMeta(project: LotesProject, notePath: string, pa
  * Updates note frontmatter without forcing `updatedAt` to the current time.
  */
 export async function updateNoteFrontmatter(project: LotesProject, notePath: string, patch: NoteMetaPatch): Promise<NoteDocument> {
+  assertUserMetaPatch(patch)
   return writeNoteFrontmatter(project, notePath, patch, nowLocalTimestamp(project.clock))
+}
+
+/**
+ * Removes one user-defined frontmatter field and refreshes `updatedAt`.
+ */
+export async function removeNoteCustomField(project: LotesProject, notePath: string, key: string): Promise<NoteDocument> {
+  if (isNoteSystemMetaField(key)) {
+    throw new LotesError("NOTE_META_READONLY", `Cannot remove a system metadata field: ${key}`)
+  }
+
+  const path = normalizeNotePath(notePath)
+  const timestamp = nowLocalTimestamp(project.clock)
+  const parsed = await readParsedNote(project, path)
+  const current = completeMeta(parsed.frontmatter, timestamp, false)
+  const remaining = { ...current }
+  delete remaining[key]
+  const next = completeMeta({ ...remaining, updatedAt: timestamp }, timestamp, false)
+
+  await project.fs.writeFile(joinProjectPath(project.rootPath, path), serializeMarkdown(next, parsed.body))
+  invalidateNotes(project)
+
+  return readNote(project, path)
 }
 
 /**
@@ -138,7 +165,8 @@ export async function trashNote(project: LotesProject, notePath: string): Promis
  * Restores a note from Trash by clearing `trashedAt`.
  */
 export async function restoreNote(project: LotesProject, notePath: string): Promise<NoteDocument> {
-  return updateNoteMeta(project, notePath, { trashedAt: null })
+  const timestamp = nowLocalTimestamp(project.clock)
+  return writeNoteMeta(project, notePath, { trashedAt: null }, timestamp)
 }
 
 /**
@@ -264,7 +292,7 @@ function summaryFromParsed(path: string, parsed: ParsedMarkdown): NoteSummary {
     title: titleFromNotePath(path),
     folder: dirname(path),
     tags: meta.tags,
-    excerpt: "这是简单的填充物，需要去实现。",
+    excerpt: extractMarkdownExcerpt(parsed.body),
     createdAt: meta.createdAt,
     updatedAt: meta.updatedAt,
     trashedAt: meta.trashedAt,
@@ -288,6 +316,15 @@ function completeMeta(source: Record<string, unknown>, now: string, forCreateOrW
     updatedAt,
     trashedAt,
   } as Record<string, unknown> & NoteMeta
+}
+
+/** Rejects system-managed fields that callers must change through dedicated operations. */
+function assertUserMetaPatch(patch: NoteMetaPatch): void {
+  for (const key of Object.keys(patch)) {
+    if (key !== "tags" && isNoteSystemMetaField(key)) {
+      throw new LotesError("NOTE_META_READONLY", `Cannot directly update a system-managed metadata field: ${key}`)
+    }
+  }
 }
 
 /**
@@ -319,57 +356,12 @@ function invalidateNotes(project: LotesProject): void {
 }
 
 /**
- * Orders notes by most recently updated first, then by path for deterministic output.
+ * Orders notes by most recently created first, then by path for deterministic output.
  */
 function compareNoteSummaries(a: NoteSummary, b: NoteSummary): number {
-  const updated = compareTimestampsDesc(a.updatedAt, b.updatedAt)
-  if (updated !== 0) {
-    return updated
+  const created = compareTimestamps(a.createdAt, b.createdAt, "desc")
+  if (created !== 0) {
+    return created
   }
   return a.path.localeCompare(b.path)
-}
-
-/**
- * Orders timestamp strings by newest first while accepting common historical note formats.
- */
-function compareTimestampsDesc(a: string, b: string): number {
-  const parsedA = parseTimestamp(a)
-  const parsedB = parseTimestamp(b)
-
-  if (parsedA !== null && parsedB !== null) {
-    const diff = parsedB - parsedA
-    if (diff !== 0) {
-      return diff
-    }
-  }
-
-  if (parsedA !== null && parsedB === null) {
-    return -1
-  }
-  if (parsedA === null && parsedB !== null) {
-    return 1
-  }
-
-  return b.localeCompare(a)
-}
-
-/**
- * Parses Lotes local timestamps plus common ISO timestamp variants.
- */
-function parseTimestamp(value: string): number | null {
-  const trimmed = value.trim()
-  const localMatch = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(trimmed)
-  if (localMatch !== null) {
-    const [, year, month, day, hour, minute, second] = localMatch
-    return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second)).getTime()
-  }
-
-  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed)
-  if (dateOnlyMatch !== null) {
-    const [, year, month, day] = dateOnlyMatch
-    return new Date(Number(year), Number(month) - 1, Number(day)).getTime()
-  }
-
-  const parsed = Date.parse(trimmed)
-  return Number.isNaN(parsed) ? null : parsed
 }

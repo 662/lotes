@@ -61,6 +61,7 @@ export interface NoteMeta {
 export interface NoteSummary {
   path: string;
   title: string;
+  excerpt: string;
   folder: string;
   tags: string[];
   createdAt: string;
@@ -162,12 +163,18 @@ System fields:
 
 Rules:
 
+- System fields cannot be removed through Lotes APIs or UI and cannot be redefined by the project schema.
+- `tags` is the only system field that users can edit directly; clearing it stores an empty array rather than removing the field.
+- `createdAt` is assigned when Lotes creates a note and cannot be changed through general metadata update APIs.
+- `updatedAt` is maintained by Lotes and cannot be changed through general metadata update APIs.
+- `trashedAt` can only be changed through the dedicated Trash and Restore operations.
 - `trashedAt: null` means the note is not in Trash.
 - A timestamp in `trashedAt` means the note is in Trash.
 - Lotes writes system timestamps as local timestamp strings in `YYYY-MM-DD HH:mm:ss` format.
 - Existing non-empty timestamp strings are preserved when possible.
 - Trashed notes are excluded from default note lists and appear in Trash-specific lists.
 - `updatedAt` is maintained when Lotes changes metadata.
+- Direct edits to Markdown source remain under the user's control and are not automatically repaired.
 - Folder path represents category.
 - File name represents title.
 
