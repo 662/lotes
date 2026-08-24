@@ -12,6 +12,7 @@ node_modules
 dist
 dist-ssr
 *.local
+*.vsix
 
 # env files (can opt-in for committing if needed)
 .env*

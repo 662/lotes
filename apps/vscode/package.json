@@ -3,6 +3,16 @@
   "displayName": "Lotes",
   "description": "A file-based note system with metadata management and visual editing for VS Code.",
   "version": "0.0.1",
+  "publisher": "662",
+  "license": "MIT",
+  "homepage": "https://github.com/662/lotes#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/662/lotes.git"
+  },
+  "bugs": {
+    "url": "https://github.com/662/lotes/issues"
+  },
   "engines": {
     "vscode": "^1.120.0"
   },
@@ -83,6 +93,7 @@
     "build:types": "tsc --noEmit && tsc -p webview/tsconfig.json --noEmit",
     "build:webview": "vite build --config webview/vite.config.ts",
     "build:vscode": "node esbuild.cjs --production",
+    "package:vsix": "vsce package --no-dependencies --out lotes-vscode.vsix",
     "typecheck": "tsc --noEmit && tsc -p webview/tsconfig.json --noEmit"
   },
   "devDependencies": {
@@ -93,13 +104,14 @@
     "@types/react-dom": "^19.2.3",
     "@types/vscode": "^1.120.0",
     "@vitejs/plugin-react": "^6.0.2",
+    "@vscode/vsce": "^3.9.2",
     "esbuild": "^0.27.3",
     "eslint": "^10",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "tailwindcss": "^4.1.18",
-    "vite": "^8.0.16",
-    "typescript-eslint": "^8"
+    "typescript-eslint": "^8",
+    "vite": "^8.0.16"
   },
   "dependencies": {
     "@lotes/core": "workspace:*",

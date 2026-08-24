@@ -1,5 +1,6 @@
 .vscode/**
 .vscode-test/**
+.turbo/**
 out/**
 node_modules/**
 src/**

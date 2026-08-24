@@ -1,4 +1,4 @@
-name: CI
+name: Build VS Code extension
 
 on:
   push:
@@ -14,18 +14,18 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, typecheck, test, and build
+    name: CI and VSIX package
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           run_install: false
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -39,3 +39,12 @@ jobs:
         run: pnpm --filter @lotes/core test && pnpm --filter @lotes/node test
       - name: Build
         run: pnpm build
+      - name: Package VS Code extension
+        run: pnpm --filter lotes-vscode package:vsix
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: lotes-vscode-${{ github.sha }}
+          path: apps/vscode/lotes-vscode.vsix
+          if-no-files-found: error
+          retention-days: 14
