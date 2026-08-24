@@ -97,21 +97,21 @@
     "typecheck": "tsc --noEmit && tsc -p webview/tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.18",
+    "@tailwindcss/vite": "^4.3.3",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@types/vscode": "^1.120.0",
-    "@vitejs/plugin-react": "^6.0.2",
+    "@types/vscode": "^1.134.0",
+    "@vitejs/plugin-react": "^6.1.0",
     "@vscode/vsce": "^3.9.2",
-    "esbuild": "^0.27.3",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "tailwindcss": "^4.1.18",
+    "tailwindcss": "^4.3.3",
     "typescript-eslint": "^8",
-    "vite": "^8.0.16"
+    "vite": "^8.2.2"
   },
   "dependencies": {
     "@lotes/core": "workspace:*",
